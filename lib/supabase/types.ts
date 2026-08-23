@@ -175,6 +175,8 @@ export type Database = {
           confirmed: boolean | null
           event_id: string
           id: string
+          line_text: string | null
+          sort_order: number | null
           time_slot: string | null
         }
         Insert: {
@@ -182,6 +184,8 @@ export type Database = {
           confirmed?: boolean | null
           event_id: string
           id?: string
+          line_text?: string | null
+          sort_order?: number | null
           time_slot?: string | null
         }
         Update: {
@@ -189,6 +193,8 @@ export type Database = {
           confirmed?: boolean | null
           event_id?: string
           id?: string
+          line_text?: string | null
+          sort_order?: number | null
           time_slot?: string | null
         }
         Relationships: [
@@ -201,44 +207,95 @@ export type Database = {
           },
         ]
       }
+      event_notes: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          event_id: string
+          id: string
+          note: string
+        }
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          note: string
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_notes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
+          booked: boolean
           booking_notes: string | null
+          city: string | null
           confirmed: boolean
           created_at: string
           date_text: string
           end_date: string | null
+          event_type: string
           id: string
           notes: string | null
           start_date: string | null
+          studio: string | null
           ticket_price: string | null
           tickets_on_sale_text: string | null
           title: string
           venue: string | null
         }
         Insert: {
+          booked?: boolean
           booking_notes?: string | null
+          city?: string | null
           confirmed?: boolean
           created_at?: string
           date_text: string
           end_date?: string | null
+          event_type?: string
           id?: string
           notes?: string | null
           start_date?: string | null
+          studio?: string | null
           ticket_price?: string | null
           tickets_on_sale_text?: string | null
           title: string
           venue?: string | null
         }
         Update: {
+          booked?: boolean
           booking_notes?: string | null
+          city?: string | null
           confirmed?: boolean
           created_at?: string
           date_text?: string
           end_date?: string | null
+          event_type?: string
           id?: string
           notes?: string | null
           start_date?: string | null
+          studio?: string | null
           ticket_price?: string | null
           tickets_on_sale_text?: string | null
           title?: string
