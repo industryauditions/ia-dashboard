@@ -796,7 +796,17 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      subscriber_counts_public: {
+        Row: {
+          id: string | null
+          fetched_at: string | null
+          source: string | null
+          active_subscriptions: number | null
+          revenuecat_active_subscriptions: number | null
+          stripe_active_subscriptions: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
