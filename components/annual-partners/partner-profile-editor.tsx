@@ -14,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPartnerLogo } from "@/lib/uploads";
 import { daysUntil, formatDate } from "@/lib/format";
-import { currentPackage } from "@/lib/partner-packages";
+import { currentPackage, packageLabel } from "@/lib/partner-packages";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/lib/supabase/types";
 
@@ -141,6 +141,7 @@ export function PartnerProfileEditor({
   }
 
   // --- Current package edit ---
+  const [pkgLabel, setPkgLabel] = useState<string>(current?.label ?? "");
   const [pkgStart, setPkgStart] = useState<Date | undefined>(
     current?.start_date ? new Date(`${current.start_date}T00:00:00`) : undefined
   );
@@ -161,6 +162,7 @@ export function PartnerProfileEditor({
     const { error } = await supabase
       .from("partner_packages")
       .update({
+        label: pkgLabel.trim() || null,
         start_date: pkgStart ? format(pkgStart, "yyyy-MM-dd") : null,
         end_date: pkgEnd ? format(pkgEnd, "yyyy-MM-dd") : null,
         total_auditions: pkgTotal,
@@ -284,7 +286,7 @@ export function PartnerProfileEditor({
       <div className="border-t pt-4">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {current ? `Package #${current.package_number} (current)` : "No package yet"}
+            {current ? `${packageLabel(current)} (current)` : "No package yet"}
           </p>
           {days !== null && (
             <Badge variant={days < 0 ? "destructive" : days <= 14 ? "warning" : "secondary"}>
@@ -296,6 +298,20 @@ export function PartnerProfileEditor({
         {current ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="pkg-label">Package name</Label>
+                <Input
+                  id="pkg-label"
+                  placeholder={`Package #${current.package_number}`}
+                  value={pkgLabel}
+                  onChange={(e) => setPkgLabel(e.target.value)}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Rename this package to something like &quot;2025/2026&quot; so it&apos;s
+                  clear which date range it covers. Leave blank to keep the default
+                  Package #{current.package_number} label.
+                </p>
+              </div>
               <DatePickerField label="Package start date" date={pkgStart} onChange={setPkgStart} />
               <DatePickerField
                 label="Package expiry / renewal date"
@@ -399,7 +415,7 @@ export function PartnerProfileEditor({
                 className="flex items-center justify-between rounded-md border p-2.5 text-xs text-muted-foreground"
               >
                 <span>
-                  Package #{p.package_number} · {formatDate(p.start_date)} – {formatDate(p.end_date)}
+                  {packageLabel(p)} · {formatDate(p.start_date)} – {formatDate(p.end_date)}
                 </span>
                 <span>
                   {p.used_auditions}/{p.total_auditions} used

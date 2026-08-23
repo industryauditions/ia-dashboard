@@ -61,6 +61,7 @@ export type Database = {
           created_at: string
           end_date: string | null
           id: string
+          label: string | null
           notes: string | null
           package_number: number
           partner_id: string
@@ -73,6 +74,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          label?: string | null
           notes?: string | null
           package_number?: number
           partner_id: string
@@ -85,6 +87,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          label?: string | null
           notes?: string | null
           package_number?: number
           partner_id?: string
@@ -99,6 +102,69 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "annual_partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_investments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          id: string
+          notes: string | null
+          num_auditions: number | null
+          package_name: string
+          partner_id: string
+          payment_received_date: string | null
+          price_per_audition_usd: number | null
+          start_date: string | null
+          total_price_usd: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          num_auditions?: number | null
+          package_name: string
+          partner_id: string
+          payment_received_date?: string | null
+          price_per_audition_usd?: number | null
+          start_date?: string | null
+          total_price_usd?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          num_auditions?: number | null
+          package_name?: string
+          partner_id?: string
+          payment_received_date?: string | null
+          price_per_audition_usd?: number | null
+          start_date?: string | null
+          total_price_usd?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_investments_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "annual_partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_investments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

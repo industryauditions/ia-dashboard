@@ -8,9 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { PartnerProfileEditor } from "@/components/annual-partners/partner-profile-editor";
 import { PartnerScheduleList } from "@/components/annual-partners/partner-schedule-list";
 import type { PostScheduleRow } from "@/components/annual-partners/post-schedule-table";
+import { PackageInvestmentsModule } from "@/components/annual-partners/package-investments-module";
 import { NotesPanel, type NoteRow } from "@/components/notes/notes-panel";
 import { formatDate } from "@/lib/format";
 import { currentPackage } from "@/lib/partner-packages";
+
+const OWNER_EMAIL = "danny@industryauditions.com";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +24,18 @@ export default async function PartnerDetailPage({
 }) {
   const supabase = createClient();
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isOwner = user?.email === OWNER_EMAIL;
+
   const [
     { data: partner },
     { data: notesRaw },
     { data: schedule },
     { data: packages },
     { data: allPartners },
+    investmentsResult,
   ] = await Promise.all([
     supabase.from("annual_partners").select("*").eq("id", params.id).single(),
     supabase
@@ -50,6 +59,13 @@ export default async function PartnerDetailPage({
       .from("annual_partners")
       .select("id, canonical_name")
       .order("canonical_name", { ascending: true }),
+    isOwner
+      ? supabase
+          .from("package_investments")
+          .select("*")
+          .eq("partner_id", params.id)
+          .order("start_date", { ascending: false })
+      : Promise.resolve({ data: null }),
   ]);
 
   if (!partner) {
@@ -112,6 +128,20 @@ export default async function PartnerDetailPage({
           <PartnerProfileEditor partner={partner} packages={packages ?? []} />
         </CardContent>
       </Card>
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Package Investments</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PackageInvestmentsModule
+              partnerId={partner.id}
+              investments={investmentsResult.data ?? []}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

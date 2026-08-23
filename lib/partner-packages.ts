@@ -14,3 +14,9 @@ export function currentPackage(
     return latest;
   }, null);
 }
+
+/** Display name for a package — the custom label if the team has renamed
+ * it (e.g. "2025/2026"), otherwise falls back to "Package #N". */
+export function packageLabel(pkg: PartnerPackage): string {
+  return pkg.label?.trim() || `Package #${pkg.package_number}`;
+}

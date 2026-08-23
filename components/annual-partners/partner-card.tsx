@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
+import { packageLabel } from "@/lib/partner-packages";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/lib/supabase/types";
 
@@ -69,7 +70,7 @@ export function PartnerCard({
           </div>
           <p className="text-xs text-muted-foreground">
             {current
-              ? `Package #${current.package_number} · Renews ${formatDate(current.end_date)}`
+              ? `${packageLabel(current)} · Renews ${formatDate(current.end_date)}`
               : "No package set up yet"}
           </p>
         </CardHeader>
