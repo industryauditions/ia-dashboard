@@ -29,7 +29,7 @@ export default async function AnnualPartnersPage() {
       supabase
         .from("post_schedule")
         .select(
-          "id, raw_company_text, audition_date_text, post_live_at, country, is_posted, notes, sort_order, partner_id, annual_partners(canonical_name)"
+          "id, raw_company_text, audition_date_text, post_live_at, country, is_posted, notes, sort_order, partner_id, grid_prepped, story_prepped, email_prepped, notification_prepped, annual_partners(canonical_name)"
         )
         .order("created_at", { ascending: false }),
     ]);
@@ -76,6 +76,10 @@ export default async function AnnualPartnersPage() {
     sort_order: r.sort_order,
     partner_name: (r as { annual_partners?: { canonical_name: string } | null })
       .annual_partners?.canonical_name ?? null,
+    grid_prepped: r.grid_prepped,
+    story_prepped: r.story_prepped,
+    email_prepped: r.email_prepped,
+    notification_prepped: r.notification_prepped,
   }));
 
   const partnerOptions = (partners ?? []).map((p) => ({

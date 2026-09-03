@@ -46,10 +46,10 @@ export default async function PartnerDetailPage({
     supabase
       .from("post_schedule")
       .select(
-        "id, raw_company_text, partner_id, audition_date_text, post_live_at, is_posted, country, notes, sort_order"
+        "id, raw_company_text, partner_id, audition_date_text, post_live_at, is_posted, country, notes, sort_order, grid_prepped, story_prepped, email_prepped, notification_prepped"
       )
       .eq("partner_id", params.id)
-      .order("created_at", { ascending: false }),
+      .order("audition_date_text", { ascending: false, nullsFirst: false }),
     supabase
       .from("partner_packages")
       .select("*")
@@ -176,6 +176,10 @@ export default async function PartnerDetailPage({
                   notes: s.notes,
                   sort_order: s.sort_order,
                   partner_name: null,
+                  grid_prepped: s.grid_prepped,
+                  story_prepped: s.story_prepped,
+                  email_prepped: s.email_prepped,
+                  notification_prepped: s.notification_prepped,
                 })
               )}
               partners={allPartners ?? []}

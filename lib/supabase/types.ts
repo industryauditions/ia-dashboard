@@ -593,6 +593,7 @@ export type Database = {
           is_posted: boolean
           legacy_color: string | null
           notes: string | null
+          notification_prepped: boolean | null
           package_id: string | null
           partner_id: string | null
           post_live_at: string | null
@@ -613,6 +614,7 @@ export type Database = {
           is_posted?: boolean
           legacy_color?: string | null
           notes?: string | null
+          notification_prepped?: boolean | null
           package_id?: string | null
           partner_id?: string | null
           post_live_at?: string | null
@@ -633,6 +635,7 @@ export type Database = {
           is_posted?: boolean
           legacy_color?: string | null
           notes?: string | null
+          notification_prepped?: boolean | null
           package_id?: string | null
           partner_id?: string | null
           post_live_at?: string | null

@@ -29,6 +29,10 @@ import { Calendar } from "@/components/ui/calendar";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { PostScheduleRow } from "@/components/annual-partners/post-schedule-table";
+import {
+  TaskChecklist,
+  type TaskChecklistValues,
+} from "@/components/annual-partners/task-checklist";
 
 export interface PartnerOption {
   id: string;
@@ -161,6 +165,12 @@ export function ScheduleItemDialog({
   const [liveTime, setLiveTime] = useState<string>(initialLive.time);
   const [isPosted, setIsPosted] = useState<boolean>(row?.is_posted ?? false);
   const [notes, setNotes] = useState(row?.notes ?? "");
+  const [tasks, setTasks] = useState<TaskChecklistValues>({
+    grid_prepped: row?.grid_prepped ?? false,
+    story_prepped: row?.story_prepped ?? false,
+    email_prepped: row?.email_prepped ?? false,
+    notification_prepped: row?.notification_prepped ?? false,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -178,6 +188,12 @@ export function ScheduleItemDialog({
     setLiveTime(live.time);
     setIsPosted(row?.is_posted ?? false);
     setNotes(row?.notes ?? "");
+    setTasks({
+      grid_prepped: row?.grid_prepped ?? false,
+      story_prepped: row?.story_prepped ?? false,
+      email_prepped: row?.email_prepped ?? false,
+      notification_prepped: row?.notification_prepped ?? false,
+    });
     setError(null);
     setConfirmingDelete(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,6 +247,10 @@ export function ScheduleItemDialog({
       post_live_at: combineDateAndTime(liveDate, liveTime),
       is_posted: isPosted,
       notes: notes.trim() || null,
+      grid_prepped: tasks.grid_prepped,
+      story_prepped: tasks.story_prepped,
+      email_prepped: tasks.email_prepped,
+      notification_prepped: tasks.notification_prepped,
     };
 
     if (mode === "create") {
@@ -251,6 +271,12 @@ export function ScheduleItemDialog({
       setLiveTime("09:00");
       setIsPosted(false);
       setNotes("");
+      setTasks({
+        grid_prepped: false,
+        story_prepped: false,
+        email_prepped: false,
+        notification_prepped: false,
+      });
       setDialogOpen(false);
       router.refresh();
     } else if (row) {
@@ -352,6 +378,14 @@ export function ScheduleItemDialog({
                 disabled={!liveDate}
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Tasks</Label>
+            <TaskChecklist
+              values={tasks}
+              onToggle={(key, next) => setTasks((prev) => ({ ...prev, [key]: next }))}
+            />
           </div>
 
           <div className="space-y-2">

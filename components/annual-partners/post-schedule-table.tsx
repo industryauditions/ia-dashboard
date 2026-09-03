@@ -41,6 +41,10 @@ import {
   ScheduleItemDialog,
   type PartnerOption,
 } from "@/components/annual-partners/schedule-item-dialog";
+import {
+  TaskChecklist,
+  type TaskChecklistValues,
+} from "@/components/annual-partners/task-checklist";
 
 export interface PostScheduleRow {
   id: string;
@@ -53,14 +57,20 @@ export interface PostScheduleRow {
   notes: string | null;
   sort_order: number | null;
   partner_name: string | null;
+  grid_prepped: boolean | null;
+  story_prepped: boolean | null;
+  email_prepped: boolean | null;
+  notification_prepped: boolean | null;
 }
 
 function SortableRow({
   row,
   onClick,
+  onTaskToggle,
 }: {
   row: PostScheduleRow;
   onClick: () => void;
+  onTaskToggle: (id: string, key: keyof TaskChecklistValues, next: boolean) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: row.id });
@@ -95,8 +105,15 @@ function SortableRow({
       <TableCell>
         {row.audition_date_text ? formatDate(row.audition_date_text) : "—"}
       </TableCell>
-      <TableCell>{row.post_live_at ? formatDateTime(row.post_live_at) : "—"}</TableCell>
       <TableCell>{row.country || "—"}</TableCell>
+      <TableCell>{row.post_live_at ? formatDateTime(row.post_live_at) : "—"}</TableCell>
+      <TableCell>
+        <TaskChecklist
+          values={row}
+          stopClickPropagation
+          onToggle={(key, next) => onTaskToggle(row.id, key, next)}
+        />
+      </TableCell>
       <TableCell>
         {row.is_posted ? (
           <Badge variant="success">Posted</Badge>
@@ -193,6 +210,27 @@ export function PostScheduleTable({
     router.refresh();
   }
 
+  async function handleTaskToggle(
+    id: string,
+    key: keyof TaskChecklistValues,
+    next: boolean
+  ) {
+    setOrderedRows((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, [key]: next } : r))
+    );
+    const supabase = createClient();
+    const payload: Partial<Record<keyof TaskChecklistValues, boolean>> = {
+      [key]: next,
+    };
+    const { error } = await supabase.from("post_schedule").update(payload).eq("id", id);
+    if (error) {
+      // Roll back on failure so the UI doesn't silently drift from the DB.
+      setOrderedRows((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, [key]: !next } : r))
+      );
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -228,15 +266,16 @@ export function PostScheduleTable({
               <TableHead className="w-8" />
               <TableHead>Company</TableHead>
               <TableHead>Audition Date</TableHead>
-              <TableHead>Date Posted</TableHead>
               <TableHead>Audition City/Online</TableHead>
+              <TableHead>Date Posted</TableHead>
+              <TableHead>Tasks</TableHead>
               <TableHead>Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   No post schedule rows match your filters.
                 </TableCell>
               </TableRow>
@@ -251,7 +290,12 @@ export function PostScheduleTable({
                 strategy={verticalListSortingStrategy}
               >
                 {filtered.map((r) => (
-                  <SortableRow key={r.id} row={r} onClick={() => setEditingRow(r)} />
+                  <SortableRow
+                    key={r.id}
+                    row={r}
+                    onClick={() => setEditingRow(r)}
+                    onTaskToggle={handleTaskToggle}
+                  />
                 ))}
               </SortableContext>
             </DndContext>
