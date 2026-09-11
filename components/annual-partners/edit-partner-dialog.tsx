@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -141,6 +141,18 @@ export function EditPartnerDialog({
   const [savingPkg, setSavingPkg] = useState(false);
   const [pkgSaved, setPkgSaved] = useState(false);
   const [pkgError, setPkgError] = useState<string | null>(null);
+
+  // Resync the edit fields whenever the "current" package identity changes
+  // (e.g. right after a renewal is created), so "Save package" can't
+  // silently overwrite the brand-new package with the previous package's
+  // stale numbers — including used_auditions.
+  useEffect(() => {
+    setPkgStart(current?.start_date ? new Date(`${current.start_date}T00:00:00`) : undefined);
+    setPkgEnd(current?.end_date ? new Date(`${current.end_date}T00:00:00`) : undefined);
+    setPkgTotal(current?.total_auditions ?? 0);
+    setPkgUsed(current?.used_auditions ?? 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id]);
 
   async function handleSavePackage() {
     if (!current) return;
@@ -327,7 +339,14 @@ export function EditPartnerDialog({
 
           <div className="border-t pt-4">
             {!showRenewForm ? (
-              <Button variant="outline" size="sm" onClick={() => setShowRenewForm(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setRenewTotal(current?.total_auditions ?? 0);
+                  setShowRenewForm(true);
+                }}
+              >
                 <PlusCircle className="mr-1.5 h-4 w-4" />
                 {current ? `Start package #${current.package_number + 1} (renewal)` : "Start a package"}
               </Button>

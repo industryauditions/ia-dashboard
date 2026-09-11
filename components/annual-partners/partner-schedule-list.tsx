@@ -10,6 +10,24 @@ import {
 } from "@/components/annual-partners/schedule-item-dialog";
 import type { PostScheduleRow } from "@/components/annual-partners/post-schedule-table";
 
+// Stable color per package number, so e.g. "2025/2026" is always the same
+// color for a given partner and "2026/2027" is always a different one —
+// cycles if a partner somehow reaches a 6th+ package.
+const PACKAGE_COLORS = [
+  "border-sky-200 bg-sky-50 text-sky-700",
+  "border-violet-200 bg-violet-50 text-violet-700",
+  "border-amber-200 bg-amber-50 text-amber-700",
+  "border-emerald-200 bg-emerald-50 text-emerald-700",
+  "border-rose-200 bg-rose-50 text-rose-700",
+];
+
+function packageColorClass(packageNumber: number | null | undefined): string {
+  if (!packageNumber || packageNumber < 1) {
+    return "border-muted-foreground/20 bg-muted/40 text-muted-foreground";
+  }
+  return PACKAGE_COLORS[(packageNumber - 1) % PACKAGE_COLORS.length];
+}
+
 export function PartnerScheduleList({
   rows,
   partners,
@@ -50,15 +68,26 @@ export function PartnerScheduleList({
                   .join(" · ") || "No schedule details"}
               </p>
             </div>
-            {s.is_posted ? (
-              <Badge variant="success" className="shrink-0">
-                Posted
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="shrink-0">
-                Not posted
-              </Badge>
-            )}
+            <div className="flex shrink-0 items-center gap-2">
+              {s.package_label && (
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[10px] font-medium leading-tight ${packageColorClass(
+                    s.package_number
+                  )}`}
+                >
+                  {s.package_label}
+                </span>
+              )}
+              {s.is_posted ? (
+                <Badge variant="success" className="shrink-0">
+                  Posted
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="shrink-0">
+                  Not posted
+                </Badge>
+              )}
+            </div>
           </button>
         ))}
       </div>

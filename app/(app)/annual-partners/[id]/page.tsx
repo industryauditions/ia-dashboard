@@ -11,7 +11,7 @@ import type { PostScheduleRow } from "@/components/annual-partners/post-schedule
 import { PackageInvestmentsModule } from "@/components/annual-partners/package-investments-module";
 import { NotesPanel, type NoteRow } from "@/components/notes/notes-panel";
 import { formatDate } from "@/lib/format";
-import { currentPackage } from "@/lib/partner-packages";
+import { currentPackage, packageLabel } from "@/lib/partner-packages";
 
 const OWNER_EMAIL = "danny@industryauditions.com";
 
@@ -46,7 +46,7 @@ export default async function PartnerDetailPage({
     supabase
       .from("post_schedule")
       .select(
-        "id, raw_company_text, partner_id, audition_date_text, post_live_at, is_posted, country, notes, sort_order, grid_prepped, story_prepped, email_prepped, notification_prepped"
+        "id, raw_company_text, partner_id, audition_date_text, post_live_at, is_posted, country, notes, sort_order, grid_prepped, story_prepped, email_prepped, notification_prepped, package_id, partner_packages(label, package_number)"
       )
       .eq("partner_id", params.id)
       .order("audition_date_text", { ascending: false, nullsFirst: false }),
@@ -164,8 +164,13 @@ export default async function PartnerDetailPage({
           </CardHeader>
           <CardContent>
             <PartnerScheduleList
-              rows={(schedule ?? []).map(
-                (s): PostScheduleRow => ({
+              rows={(schedule ?? []).map((s): PostScheduleRow => {
+                const pkg = (
+                  s as unknown as {
+                    partner_packages?: { label: string | null; package_number: number } | null;
+                  }
+                ).partner_packages;
+                return {
                   id: s.id,
                   raw_company_text: s.raw_company_text,
                   partner_id: s.partner_id,
@@ -180,8 +185,11 @@ export default async function PartnerDetailPage({
                   story_prepped: s.story_prepped,
                   email_prepped: s.email_prepped,
                   notification_prepped: s.notification_prepped,
-                })
-              )}
+                  package_id: s.package_id,
+                  package_number: pkg?.package_number ?? null,
+                  package_label: pkg ? packageLabel(pkg as Parameters<typeof packageLabel>[0]) : null,
+                };
+              })}
               partners={allPartners ?? []}
               fallbackName={partner.canonical_name}
             />

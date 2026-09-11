@@ -61,6 +61,9 @@ export interface PostScheduleRow {
   story_prepped: boolean | null;
   email_prepped: boolean | null;
   notification_prepped: boolean | null;
+  package_id?: string | null;
+  package_number?: number | null;
+  package_label?: string | null;
 }
 
 function SortableRow({
