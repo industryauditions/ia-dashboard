@@ -58,6 +58,7 @@ export type Database = {
       }
       partner_packages: {
         Row: {
+          awaiting_payment: boolean
           created_at: string
           end_date: string | null
           id: string
@@ -71,6 +72,7 @@ export type Database = {
           used_auditions: number
         }
         Insert: {
+          awaiting_payment?: boolean
           created_at?: string
           end_date?: string | null
           id?: string
@@ -84,6 +86,7 @@ export type Database = {
           used_auditions?: number
         }
         Update: {
+          awaiting_payment?: boolean
           created_at?: string
           end_date?: string | null
           id?: string
