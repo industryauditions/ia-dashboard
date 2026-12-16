@@ -53,20 +53,30 @@ export function PartnerCard({
                 {partner.canonical_name}
               </CardTitle>
             )}
-            {inactive ? (
-              <Badge variant="outline" className="shrink-0 whitespace-nowrap text-muted-foreground">
-                Inactive
-              </Badge>
-            ) : (
-              days !== null && (
-                <Badge
-                  variant={days < 0 ? "destructive" : days <= 14 ? "warning" : "secondary"}
-                  className="shrink-0 whitespace-nowrap"
-                >
-                  {days < 0 ? `${Math.abs(days)}d overdue` : `${days}d until renewal`}
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              {inactive ? (
+                <Badge variant="outline" className="whitespace-nowrap text-muted-foreground">
+                  Inactive
                 </Badge>
-              )
-            )}
+              ) : (
+                days !== null && (
+                  <Badge
+                    variant={days < 0 ? "destructive" : days <= 14 ? "warning" : "secondary"}
+                    className="whitespace-nowrap"
+                  >
+                    {days < 0 ? `${Math.abs(days)}d overdue` : `${days}d until renewal`}
+                  </Badge>
+                )
+              )}
+              {current?.awaiting_payment && (
+                <Badge
+                  variant="outline"
+                  className="whitespace-nowrap border-amber-300 bg-amber-50 text-amber-700"
+                >
+                  Awaiting payment
+                </Badge>
+              )}
+            </div>
           </div>
           <p className="text-xs text-muted-foreground">
             {current

@@ -169,6 +169,38 @@ export function PartnerProfileEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id]);
 
+  // --- Awaiting payment (saves immediately on toggle) ---
+  const [awaitingPayment, setAwaitingPayment] = useState<boolean>(
+    current?.awaiting_payment ?? false
+  );
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAwaitingPayment(current?.awaiting_payment ?? false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id, current?.awaiting_payment]);
+
+  async function handleToggleAwaitingPayment() {
+    if (!current) return;
+    const next = !awaitingPayment;
+    setAwaitingPayment(next);
+    setSavingPayment(true);
+    setPaymentError(null);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("partner_packages")
+      .update({ awaiting_payment: next, updated_at: new Date().toISOString() })
+      .eq("id", current.id);
+    setSavingPayment(false);
+    if (error) {
+      setAwaitingPayment(!next);
+      setPaymentError(error.message);
+      return;
+    }
+    router.refresh();
+  }
+
   async function handleSavePackage() {
     if (!current) return;
     setSavingPkg(true);
@@ -312,6 +344,34 @@ export function PartnerProfileEditor({
 
         {current ? (
           <>
+            <div className="mb-4 flex items-center justify-between rounded-md border p-3">
+              <div>
+                <p className="text-sm font-medium">Awaiting payment</p>
+                <p className="text-xs text-muted-foreground">
+                  Shows an &quot;Awaiting payment&quot; pill on this partner&apos;s card until
+                  you switch it off once the funds have arrived.
+                </p>
+                {paymentError && <p className="text-xs text-destructive">{paymentError}</p>}
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={awaitingPayment}
+                onClick={handleToggleAwaitingPayment}
+                disabled={savingPayment}
+                className={cn(
+                  "relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50",
+                  awaitingPayment ? "bg-amber-500" : "bg-muted"
+                )}
+              >
+                <span
+                  className={cn(
+                    "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform",
+                    awaitingPayment ? "translate-x-5" : "translate-x-0.5"
+                  )}
+                />
+              </button>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="pkg-label">Package name</Label>
